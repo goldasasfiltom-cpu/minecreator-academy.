@@ -626,8 +626,8 @@ $('f-up').onsubmit=async e=>{
   if(error)return aMsg(erro(error));
   if(data.user&&data.user.identities&&data.user.identities.length===0)return aMsg(erro({message:'already registered'}));
   $('f-up').reset();
-  aMsg('Enviamos um e-mail de confirmação. Confirme e depois entre na sua conta.',true);
   tab('in');
+  aMsg('Enviamos um e-mail de confirmação. Confirme e depois entre na sua conta.',true);
 };
 $('f-rec').onsubmit=async e=>{
   e.preventDefault();
