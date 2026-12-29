@@ -585,6 +585,7 @@ async function enter(u){
   user=u;
   const {data:row,error}=await sb.from('user_data').select('data').eq('user_id',u.id).maybeSingle();
   if(error){aMsg('Não foi possível carregar seus dados. Tente de novo.');user=null;return}
+  aMsg('Carregando perfil…',true);
   if(row&&row.data&&Object.keys(row.data).length){
     S=Object.assign(DEF(),row.data);
   }else{
@@ -608,7 +609,10 @@ $('f-in').onsubmit=async e=>{
   aMsg('Entrando…',true);
   const {data,error}=await sb.auth.signInWithPassword({email:em,password:p});
   if(error)return aMsg(erro(error));
-  enter(data.user);
+  aMsg('Carregando seus dados…',true);
+  const watch=setTimeout(()=>{if(!user)aMsg('Está demorando mais que o normal. Atualize a página (puxe a tela para baixo) e tente de novo.')},15000);
+  try{await enter(data.user)}catch(err){aMsg('Erro ao carregar a conta: '+((err&&err.message)||'desconhecido'))}
+  clearTimeout(watch);
 };
 $('f-up').onsubmit=async e=>{
   e.preventDefault();
