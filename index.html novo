@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MineCreator Academy</title>
+<meta name="claude:search" content="Plataforma de aprendizado para criadores de YouTube de Minecraft: cursos por módulos, geradores de títulos, descrições, tags e roteiros, organizador de ideias e registro de métricas.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B0F14;--surf:#151C24;--line:#27313D;--grass:#35C759;--grass2:#62E887;--on-green:#0B0F14;--txt:#F5F7FA;--mute:#9CA3AF;--blue:#3987FF;color-scheme:dark}
+:root[data-theme=light]{--ink:#F4F7FA;--surf:#FFFFFF;--line:#D3DBE4;--grass:#1F9E43;--grass2:#2BB55A;--on-green:#0B0F14;--txt:#0B0F14;--mute:#4B5563;--blue:#1F6FE0;color-scheme:light}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--ink);color:var(--txt);font:16px/1.55 Outfit,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+header h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:-.01em}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--ink);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+nav button{flex:none;background:transparent}
+nav button[aria-current=true]{background:var(--grass);color:var(--on-green);border-color:var(--grass);font-weight:600}
+main{max-width:760px;margin:auto;padding:16px}
+section:not(.hide){animation:fade .25s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:1.4rem;margin:.2em 0 .6em;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:.4em 0;font-weight:600}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.12);transition:border-color .2s}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+input,textarea,select{width:100%;background:var(--ink);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px;font:inherit;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+input[type=checkbox]{width:auto;margin:0;accent-color:var(--grass)}
+textarea{min-height:80px}
+button{font:inherit;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surf);color:var(--txt);transition:background .2s,border-color .2s,transform .1s}
+button:hover{border-color:var(--grass)}
+button:active{transform:scale(.98)}
+button.p{background:var(--grass);border-color:var(--grass);color:var(--on-green);font-weight:600;box-shadow:0 2px 8px rgba(53,199,89,.25)}
+button.p:hover{background:var(--grass2);border-color:var(--grass2)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--grass);border-radius:999px;transition:width .4s ease}
+.out{white-space:pre-wrap;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.mute{color:var(--mute);font-size:.9rem}
+.hide{display:none}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--grass);color:var(--on-green);padding:9px 16px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
+#msg:not(:empty){opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pwrow{display:flex;gap:8px;align-items:center}
+.pwrow input{flex:1;margin:4px 0 10px}
+.lock header,.lock nav,.lock main{display:none}
+form[hidden]{display:none}
+</style>
+</head>
+<body class="lock">
+<div id="auth" role="dialog" aria-modal="true" aria-labelledby="auth-t" style="position:fixed;inset:0;background:var(--ink);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">
+<div class="card" style="width:100%;max-width:400px">
+<h2 id="auth-t">MineCreator Academy</h2>
+<div class="row" style="margin-bottom:8px"><button id="tab-in" class="p" data-tab="in" type="button">Entrar na minha conta</button><button id="tab-up" data-tab="up" type="button">Criar minha conta</button></div>
+<form id="f-in" novalidate>
+<label>E-mail<input id="l-mail" type="email" autocomplete="email"></label>
+<label>Senha<span class="pwrow"><input id="l-pw" type="password" autocomplete="current-password"><button type="button" data-pw="l-pw">Mostrar</button></span></label>
+<div class="row" style="justify-content:space-between"><button class="p" type="submit">Entrar</button><button type="button" data-tab="rec">Esqueci minha senha</button></div>
+</form>
+<form id="f-up" novalidate hidden>
+<label>Nome de usuário<input id="u-name" autocomplete="username" placeholder="ex.: criador_mc"></label>
+<label>E-mail<input id="u-mail" type="email" autocomplete="email"></label>
+<label>Senha (mínimo 8 caracteres)<span class="pwrow"><input id="u-pw" type="password" autocomplete="new-password"><button type="button" data-pw="u-pw">Mostrar</button></span></label>
+<label>Confirmar senha<input id="u-pw2" type="password" autocomplete="new-password"></label>
+<label class="row"><input id="u-terms" type="checkbox"> Aceito os termos de uso e a política de privacidade</label>
+<button class="p" type="submit" style="width:100%">Criar conta</button>
+</form>
+<form id="f-rec" novalidate hidden>
+<label>E-mail da conta<input id="r-mail" type="email" autocomplete="email"></label>
+<button class="p" type="submit" style="width:100%">Enviar link de recuperação</button>
+</form>
+<form id="f-new" novalidate hidden>
+<label>Nova senha<input id="n-pw" type="password" autocomplete="new-password"></label>
+<label>Confirmar nova senha<input id="n-pw2" type="password" autocomplete="new-password"></label>
+<button class="p" type="submit" style="width:100%">Salvar nova senha</button>
+</form>
+<p id="auth-msg" role="alert" class="mute" style="min-height:1.5em"></p>
+</div></div>
+<header><h1>MineCreator Academy</h1><span class="row"><button id="th" class="p">Tema</button><button id="logout" type="button">Sair</button></span></header>
+<nav id="nav"></nav>
+<main>
+<section id="home"></section>
+
+<section id="cursos" class="hide"></section>
+
+<section id="titulos" class="hide">
+<h2>Gerador de títulos</h2>
+<div class="card">
+<label>Tema do vídeo<input id="ttopic" placeholder="Ex.: construí uma vila medieval"></label>
+<div class="grid2"><label>Categoria<select id="tcat"></select></label><label>Estilo<select id="tst"><option value="misto">Misto (10 sugestões)</option><option value="direto">Direto (5)</option><option value="curioso">Curioso (5)</option></select></label></div>
+<button class="p" data-a="gt">Gerar títulos</button>
+</div>
+<div id="tout"></div>
+<h3>Favoritos</h3>
+<div id="tfav"></div>
+</section>
+
+<section id="desc" class="hide">
+<h2>Gerador de descrições</h2>
+<div class="card">
+<label>Tema do vídeo<input id="dt"></label>
+<label>Nome do canal<input id="dc"></label>
+<label>Objetivo do vídeo<input id="do"></label>
+<label>Links importantes<textarea id="dl"></textarea></label>
+<label>Informações adicionais<textarea id="dx"></textarea></label>
+<button class="p" data-a="gd">Gerar descrição</button>
+</div>
+<div class="card">
+<div class="row between"><b>Descrição</b><span class="row"><button data-a="copyid" data-id="dout">Copiar</button><button data-a="dsave">Salvar</button></span></div>
+<div id="dout" class="out"></div>
+</div>
+<h3>Salvas</h3>
+<div id="dsv"></div>
+</section>
+
+<section id="tags" class="hide">
+<h2>Tags e hashtags</h2>
+<div class="card">
+<label>Tema do vídeo<input id="gt"></label>
+<div class="grid2"><label>Categoria<select id="gcat"></select></label><label>Plataforma<select id="gp"><option>Ambas</option><option>Bedrock</option><option>Java</option></select></label></div>
+<button class="p" data-a="gtags">Gerar tags</button>
+<label>Tags (separadas por vírgula, editáveis)<textarea id="tagout"></textarea></label>
+<div class="row between"><span id="tcount" class="mute"></span><button data-a="copyid" data-id="tagout">Copiar tags</button></div>
+</div>
+<div class="card">
+<h3>Hashtags</h3>
+<p class="mute" style="margin:0">Sugestões por categoria, sem dados de popularidade.</p>
+<button class="p" data-a="ghash" style="margin-top:8px">Sugerir hashtags da categoria</button>
+<div id="hout" class="out"></div>
+<button data-a="copyid" data-id="hout">Copiar hashtags</button>
+</div>
+</section>
+
+<section id="ideas" class="hide">
+<h2>Organizador de ideias</h2>
+<div class="card">
+<label>Ideia<input id="it"></label>
+<div class="grid2"><label>Categoria<select id="ic"></select></label><label>Prioridade<select id="ip"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label></div>
+<label>Observações<textarea id="in"></textarea></label>
+<div class="row"><button class="p" data-a="isave">Salvar ideia</button><button data-a="icancel">Cancelar edição</button></div>
+</div>
+<div id="ilist"></div>
+</section>
+
+<section id="roteiro" class="hide">
+<h2>Gerador de roteiros</h2>
+<div class="card">
+<div class="grid2"><label>Tipo de vídeo<select id="rty"><option>Short</option><option>Vídeo longo</option></select></label><label>Duração<select id="rdu"><option>30 a 60 s</option><option>5 min</option><option>10 min</option></select></label></div>
+<label>Tema<input id="rte"></label>
+<div class="grid2"><label>Estilo<select id="rst"><option>Descontraído</option><option>Informativo</option><option>Narrativo</option></select></label><label>Público-alvo<input id="rau" placeholder="Ex.: jogadores de 10 a 15 anos"></label></div>
+<button class="p" data-a="groteiro">Gerar roteiro</button>
+</div>
+<div id="rout"></div>
+</section>
+
+<section id="metricas" class="hide">
+<h2>Analisador de vídeos</h2>
+<div class="card">
+<p class="mute" style="margin-top:0">Registre aqui os números que você copiar do YouTube Studio. Nada é estimado.</p>
+<div class="grid2"><label>Data<input id="mdt" type="date"></label><label>Título<input id="mti"></label></div>
+<div class="grid2">
+<label>Visualizações<input id="mv" type="number" min="0"></label>
+<label>Curtidas<input id="ml" type="number" min="0"></label>
+<label>Comentários<input id="mc" type="number" min="0"></label>
+<label>Inscritos ganhos<input id="ms" type="number" min="0"></label>
+<label>Duração (s)<input id="md" type="number" min="0"></label>
+<label>Retenção (%)<input id="mr" type="number" min="0" max="100" step="0.1"></label>
+<label>CTR (%)<input id="mk" type="number" min="0" max="100" step="0.1"></label>
+</div>
+<button class="p" data-a="madd">Registrar vídeo</button>
+</div>
+<div id="mlist"></div>
+</section>
+
+<section id="dicas" class="hide">
+<h2>Central de dicas</h2>
+<div class="card"><label>Categoria<select id="dcat"></select></label></div>
+<div id="dlist"></div>
+</section>
+<section id="shorts" class="hide">
+<h2>Academia de Shorts</h2>
+<div class="card"><h3>Guia</h3><div id="shguia"></div></div>
+<div class="card"><h3>Gerador de ganchos</h3><label>Tema do Short<input id="shtema"></label><button class="p" data-a="shgancho">Gerar ganchos</button><div id="shg" style="margin-top:10px"></div></div>
+<div class="card"><h3>Roteiro de Short</h3><label>Tipo de Short<select id="shty"></select></label><button class="p" data-a="shroteiro">Gerar roteiro</button><div id="shr"></div></div>
+<div class="card"><h3>Planejador de cenas</h3><div class="grid2"><label>Cena<input id="sct"></label><label>Segundos<input id="scs" type="number" min="1"></label></div><button data-a="scadd">Adicionar cena</button><div id="scl" style="margin-top:8px"></div><p class="mute" id="sctot"></p></div>
+<div class="card"><h3>Checklist antes de publicar</h3><div id="shck"></div></div>
+<div class="card"><h3>Biblioteca de ideias de Shorts</h3><div id="shlib"></div><button data-a="go" data-s="ideas" style="margin-top:8px">Abrir Ideias</button></div>
+</section>
+
+<section id="seo" class="hide">
+<h2>Minecraft SEO</h2>
+<div class="card">
+<label>Título<input id="sot"></label>
+<label>Descrição<textarea id="sod"></textarea></label>
+<label>Tags (opcional)<input id="sotag"></label>
+<button class="p" data-a="seoanalise">Analisar</button>
+</div>
+<div id="seoout"></div>
+<div class="card"><h3>Palavras-chave sugeridas</h3><p class="mute" style="margin-top:0">Termos tirados do seu título e da sua descrição. Não são dados de busca.</p><button data-a="seokw">Sugerir palavras-chave</button><div id="seokw" style="margin-top:8px"></div></div>
+<div class="card"><h3>Títulos alternativos e tags</h3><p class="mute" style="margin-top:0">Use as ferramentas já existentes, sem duplicá-las.</p><div class="row"><button data-a="go" data-s="titulos">Gerador de títulos</button><button data-a="go" data-s="tags">Tags e hashtags</button></div></div>
+</section>
+<section id="perfil" class="hide">
+<h2>Meu perfil</h2>
+<div class="card" id="pcard"></div>
+</section>
+<section id="config" class="hide">
+<h2>Configurações</h2>
+<div class="card"><h3>Editar perfil</h3>
+<label>Nome do canal<input id="cc" maxlength="60"></label>
+<label>Link do YouTube<input id="cy" placeholder="https://youtube.com/@seucanal"></label>
+<label>Nicho principal<input id="cn" maxlength="60"></label>
+<button class="p" data-a="pSave" type="button">Salvar perfil</button></div>
+<div class="card"><h3>Foto de perfil</h3><input id="cfoto" type="file" accept="image/*"><button data-a="pFoto" type="button" style="margin-top:8px">Enviar foto</button></div>
+<div class="card"><h3>Alterar senha</h3><label>Nova senha<input id="cpw" type="password" autocomplete="new-password"></label><button data-a="pPw" type="button">Alterar senha</button></div>
+<div class="card"><h3>Preferências</h3><button data-a="theme" type="button">Alternar tema claro ou escuro</button></div>
+<div class="card"><h3>Excluir conta</h3><p class="mute">Apaga sua conta e todos os seus dados. Não pode ser desfeito.</p><button data-a="pDel" type="button">Excluir minha conta</button></div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* COLE AQUI os dados do seu projeto Supabase (Project Settings → API). Use somente a chave anon/public. */
+const SUPABASE_URL='https://faloffoytaiqsmcoypht.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_PDaI3RFdmOKmoinRyiYYqw_O0ZEPJKV';
+let sb=null,user=null,P={},upT=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('mca')||'{}')}catch(e){}
+S=Object.assign({l:[],i:[],ft:[],d:[],m:[],g:'',u:[],th:'dark',sc:[],ck:[]},S);
+let TL=[],E=-1;
+
+function save(){
+  if(!user)return;
+  try{localStorage.setItem('mca:'+user.id,JSON.stringify(S))}catch(e){msg('Não foi possível salvar neste navegador.')}
+  clearTimeout(upT);upT=setTimeout(pushData,800);
+}
+async function pushData(){
+  if(!user)return false;
+  const {error}=await sb.from('user_data').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
+  if(error){msg('Sem conexão. Os dados ficaram neste aparelho e serão enviados depois.');return false}
+  return true;
+}
+function msg(t){const m=$('msg');m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent='',2200)}
+function copy(t){if(!t){msg('Nada para copiar.');return}navigator.clipboard.writeText(t).then(()=>msg('Copiado!'),()=>msg('Não foi possível copiar.'))}
+const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
+
+const SEC=['home','cursos','titulos','desc','tags','ideas','roteiro','metricas','dicas','shorts','seo','perfil','config'];
+const NM={home:'Início',cursos:'Cursos',titulos:'Títulos',desc:'Descrições',tags:'Tags',ideas:'Ideias',roteiro:'Roteiros',metricas:'Métricas',dicas:'Dicas',shorts:'Academia de Shorts',seo:'Minecraft SEO',perfil:'Meu perfil',config:'Configurações'};
+const CATS=['Survival','PvP','Bedwars','Hardcore','Shorts','Curiosidades','Addons','Texturas','Tutoriais'];
+const IC=['Shorts','Vídeos longos','Séries','PvP','Survival','Tutoriais','Curiosidades'];
+const PR={'Alta':0,'Média':1,'Baixa':2};
+const MOD=[
+['Módulo 1 — Começando no YouTube',['Como criar um canal de Minecraft','Como escolher um nome','Como criar identidade visual','Como configurar o canal','Como definir seu público']],
+['Módulo 2 — Nichos de Minecraft',['Survival','PvP','Bedrock','Java','Hardcore','Shorts','Addons e Mods','Construções','Curiosidades','Tutoriais','Desafios','Multiplayer'].map(x=>'Minecraft '+x)],
+['Módulo 3 — Produção de conteúdo',['Como criar roteiros','Como gravar vídeos','Como editar no CapCut','Como criar thumbnails','Como melhorar a qualidade dos vídeos','Como criar Shorts interessantes']],
+['Módulo 4 — Crescimento',['Como melhorar títulos','Como entender o algoritmo do YouTube','Como interpretar métricas','Como aumentar a retenção','Como analisar visualizações','Como conquistar inscritos','Como criar uma comunidade']],
+['Módulo 5 — Profissionalização',['Identidade de marca','Calendário editorial','Planejamento de conteúdo','Direitos autorais','Monetização e regras do YouTube']]
+];
+const TOTAL=MOD.reduce((a,m)=>a+m[1].length,0);
+const TD=['{c}: {t}','{t} no {c}: guia prático','Tudo sobre {t} em {c}','{c} — {t} do começo ao fim','{t}: como fazer no {c}'];
+const TC=['Você sabia disso sobre {t}?','O segredo de {t} no {c}','Testei {t} no {c} e aprendi isso','Por que {t} muda tudo no {c}','{t}: o que pouca gente sabe sobre {c}'];
+const HT={Survival:['#MinecraftSurvival','#Minecraft','#MinecraftBR'],PvP:['#MinecraftPvP','#Minecraft','#MinecraftBR'],Bedwars:['#Bedwars','#Minecraft','#MinecraftBR'],Hardcore:['#MinecraftHardcore','#Minecraft'],Shorts:['#MinecraftShorts','#Shorts','#Minecraft'],Curiosidades:['#MinecraftCuriosidades','#Minecraft'],Addons:['#MinecraftAddons','#MinecraftBedrock'],Texturas:['#MinecraftTexturas','#Minecraft'],Tutoriais:['#MinecraftTutorial','#Minecraft']};
+const TIPS=[
+['Edição','Corte pausas longas','Pausas grandes cansam quem assiste. Aplicação: no CapCut, reduza silêncios acima de 1 segundo.'],
+['Edição','Mantenha o ritmo','Cortes a cada poucos segundos ajudam a manter a atenção. Aplicação: revise o vídeo e remova trechos que só repetem a ação.'],
+['Gravação','Grave com boa luz','Luz suave de frente deixa a imagem limpa. Aplicação: grave perto de uma janela, nunca com a luz atrás de você.'],
+['Gravação','Teste o áudio antes','Som ruim faz o público sair mesmo com bom vídeo. Aplicação: grave 10 segundos e ouça com fones antes de gravar tudo.'],
+['Thumbnails','Uma ideia por imagem','Miniaturas com um elemento principal são mais fáceis de entender. Aplicação: escolha um personagem ou objeto e deixe o resto simples.'],
+['SEO','Títulos claros','Títulos que dizem o que é o vídeo ajudam a pessoa a decidir assistir. Aplicação: inclua a versão ou o modo, como Bedrock ou Java.'],
+['Shorts','Gancho nos primeiros segundos','O início define se a pessoa continua. Aplicação: mostre o resultado ou a pergunta logo no primeiro segundo.'],
+['Shorts','Um assunto por Short','Vídeos curtos com uma ideia só são mais fáceis de acompanhar. Aplicação: se o roteiro tem dois temas, divida em dois Shorts.'],
+['Crescimento','Publique com constância','Um calendário fixo cria o hábito de assistir e de você produzir. Aplicação: escolha dias da semana e use a lista de ideias.'],
+['Crescimento','Responda os comentários','Quem comenta costuma voltar. Aplicação: responda as primeiras dúvidas nas primeiras horas após a publicação.'],
+['Minecraft Bedrock','Anote a versão do jogo','Bedrock muda com frequência. Aplicação: escreva a versão usada na primeira frase da descrição.'],
+['Minecraft Java','Indique o modo','Informar Java ou Bedrock evita confusão. Aplicação: coloque o modo no título ou na descrição.'],
+['Organização','Uma pasta por vídeo','Arquivos bem nomeados economizam tempo. Aplicação: crie uma pasta com brutos, edição e miniatura.']
+];
+
+/* ---------- navegação ---------- */
+$('nav').innerHTML=SEC.map(s=>`<button data-a="go" data-s="${s}">${NM[s]}</button>`).join('');
+$('tcat').innerHTML=opts(CATS);$('gcat').innerHTML=opts(CATS);
+$('ic').innerHTML=opts(IC);
+$('dcat').innerHTML=opts([...new Set(TIPS.map(t=>t[0]))]);
+document.documentElement.dataset.theme=S.th;
+
+function go(s){
+  if(!SEC.includes(s))s='home';
+  SEC.forEach(x=>$(x).classList.toggle('hide',x!==s));
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));
+  if(s!=='home')S.u=[s,...S.u.filter(x=>x!==s)].slice(0,4);
+  save();
+  renderAll();
+  location.hash=s;
+  scrollTo(0,0);
+}
+
+function renderAll(){renderHome();renderC();renderT();renderD();renderI();renderM();renderTips();renderShorts()}
+
+/* ---------- início ---------- */
+function renderHome(){
+  const done=S.l.length,tip=TIPS[new Date().getDate()%TIPS.length];
+  $('home').innerHTML=`
+  <div class="card"><h2>Bem-vindo, ${esc(P.username||'criador')}!</h2><p class="mute" style="margin:0">Cursos, ferramentas e metas para o seu canal de Minecraft, salvos neste navegador.</p></div>
+  <div class="card"><div class="row between"><b>Progresso do curso</b><span>${done} de ${TOTAL} aulas</span></div><div class="bar"><i style="width:${done/TOTAL*100}%"></i></div></div>
+  <div class="grid2">
+    <div class="card"><b style="font-size:1.6rem">${S.i.length}</b><div class="mute">ideias salvas</div></div>
+    <div class="card"><b style="font-size:1.6rem">${S.ft.length}</b><div class="mute">títulos favoritos</div></div>
+  </div>
+  <div class="card"><b>Dica do dia: ${esc(tip[1])}</b><p style="margin:6px 0 0">${esc(tip[2])}</p></div>
+  <div class="card"><b>Últimas ferramentas</b><p class="mute" style="margin:6px 0 0">${S.u.map(x=>NM[x]).join(', ')||'Nenhuma ainda'}</p></div>
+  <div class="grid2">
+    <div class="card"><div aria-hidden="true" style="color:var(--grass);margin-bottom:6px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M8 5l3 4M13 5l3 4"/></svg></div><b>Academia de Shorts</b><p class="mute">Ganchos, roteiros, cenas e checklist para Shorts de Minecraft.</p><button class="p" data-a="go" data-s="shorts">Abrir</button></div>
+    <div class="card"><div aria-hidden="true" style="color:var(--blue);margin-bottom:6px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><b>Minecraft SEO</b><p class="mute">Análise de título e descrição com pontuação e critérios explicados.</p><button class="p" data-a="go" data-s="seo">Abrir</button></div>
+  </div>
+  <div class="card"><b>Atalhos</b><div class="row" style="margin-top:8px">${SEC.slice(1).map(s=>`<button data-a="go" data-s="${s}">${NM[s]}</button>`).join('')}</div></div>
+  <div class="card"><b>Metas pessoais do canal</b><textarea id="goal" placeholder="Ex.: publicar 2 Shorts por semana">${esc(S.g)}</textarea></div>`;
+}
+
+/* ---------- cursos ---------- */
+function renderC(){
+  $('cursos').innerHTML=`<h2>Cursos de YouTube</h2>`+MOD.map((m,mi)=>`<div class="card"><h3>${esc(m[0])}</h3>${m[1].map((x,xi)=>{const k=mi+'-'+xi;return `<label class="row" style="padding:4px 0"><input type="checkbox" data-k="${k}" ${S.l.includes(k)?'checked':''}> ${esc(x)}</label>`}).join('')}</div>`).join('');
+}
+
+/* ---------- títulos ---------- */
+function genT(){
+  const topic=$('ttopic').value.trim();
+  if(!topic){msg('Digite o tema do vídeo.');return}
+  const c=$('tcat').value,st=$('tst').value;
+  const pool=st==='direto'?TD:st==='curioso'?TC:TD.concat(TC);
+  TL=pool.map(p=>p.replace(/\{c\}/g,c).replace(/\{t\}/g,topic));
+  renderT();
+}
+function renderT(){
+  $('tout').innerHTML=TL.map((x,i)=>`<div class="card row between"><span>${esc(x)}</span><span class="row"><button data-a="tcopy" data-i="${i}">Copiar</button><button data-a="tfav" data-i="${i}">★ Favoritar</button></span></div>`).join('');
+  $('tfav').innerHTML=S.ft.map((x,i)=>`<div class="card row between"><span>${esc(x)}</span><button data-a="tdel" data-i="${i}">Remover</button></div>`).join('')||'<p class="mute">Nenhum favorito ainda.</p>';
+}
+
+/* ---------- descrições ---------- */
+function genD(){
+  const v=id=>$(id).value.trim();
+  const tema=v('dt')||'este vídeo',canal=v('dc')||'nosso canal',obj=v('do')||'mostrar '+tema;
+  const tag=(tema.split(/\s+/)[0]||'Minecraft').normalize('NFD').replace(/[\u0300-\u036f\W]/g,'');
+  $('dout').textContent=[
+    `Bem-vindo ao ${canal}!`,`Neste vídeo: ${obj}.`,'',
+    'Resumo',v('dx')||`Conteúdo sobre ${tema}.`,'',
+    'Informações importantes',`Tema: ${tema}`,'',
+    'Links',v('dl')||'(adicione os links aqui)','',
+    'Redes sociais','(adicione suas redes)','',
+    'Créditos','(cite mods, texturas ou criadores usados)','',
+    `#Minecraft #${tag}`
+  ].join('\n');
+}
+function renderD(){
+  $('dsv').innerHTML=S.d.map((x,i)=>`<div class="card"><div class="row between"><b>${esc(x.t)}</b><span class="row"><button data-a="dcopy" data-i="${i}">Copiar</button><button data-a="ddel" data-i="${i}">Excluir</button></span></div><div class="mute" style="white-space:pre-wrap;font-size:.9rem;margin-top:6px">${esc(x.txt).slice(0,200)}…</div></div>`).join('')||'<p class="mute">Nenhuma descrição salva.</p>';
+}
+
+/* ---------- tags e hashtags ---------- */
+function genTags(){
+  const topic=$('gt').value.trim(),cat=$('gcat').value,p=$('gp').value;
+  if(!topic){msg('Digite o tema do vídeo.');return}
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const words=norm(topic).split(/\s+/).filter(w=>w.length>2);
+  const plat=p==='Bedrock'?['minecraft bedrock']:p==='Java'?['minecraft java']:['minecraft bedrock','minecraft java'];
+  const extra=cat==='Shorts'?['minecraft shorts','shorts']:['minecraft '+norm(cat)];
+  $('tagout').value=[...new Set(['minecraft',...plat,...extra,...words])].join(', ');
+  tc();
+}
+function tc(){const n=$('tagout').value.length;$('tcount').textContent=`${n} caracteres (referência: 500)`}
+
+/* ---------- ideias ---------- */
+function clearI(){$('it').value='';$('in').value='';$('ip').value='Média';$('ic').value=IC[0];E=-1}
+function renderI(){
+  const L=S.i.map((x,i)=>({x,i})).sort((a,b)=>(PR[a.x.p]-PR[b.x.p])||((b.x.f?1:0)-(a.x.f?1:0)));
+  $('ilist').innerHTML=L.map(({x,i})=>`<div class="card"><div class="row between"><b style="${x.d?'text-decoration:line-through;opacity:.6':''}">${x.f?'★ ':''}${esc(x.t)}</b><span class="mute">${esc(x.c)} · ${esc(x.p)}</span></div>${x.n?`<p class="mute" style="margin:6px 0 0">${esc(x.n)}</p>`:''}<div class="row" style="margin-top:8px"><button data-a="ifav" data-i="${i}">${x.f?'Desfavoritar':'Favoritar'}</button><button data-a="idone" data-i="${i}">${x.d?'Reabrir':'Concluído'}</button><button data-a="iedit" data-i="${i}">Editar</button><button data-a="idel" data-i="${i}">Excluir</button></div></div>`).join('')||'<p class="mute">Nenhuma ideia ainda. Adicione a primeira acima.</p>';
+}
+
+/* ---------- roteiros ---------- */
+function genRoteiro(){
+  const t=$('rte').value.trim();
+  if(!t){msg('Digite o tema.');return}
+  const aud=$('rau').value.trim()||'o público do canal',st=$('rst').value,ty=$('rty').value,du=$('rdu').value,sh=ty==='Short';
+  const secs=[
+    ['Introdução',`Diga em uma frase o que é ${t} e o que o público vai ver.`],
+    ['Gancho inicial',`Mostre o momento mais surpreendente sobre ${t} nos primeiros ${sh?'2 segundos':'15 segundos'}.`],
+    ['Desenvolvimento',`Explique ${t} para ${aud} em ordem simples, com tom ${st.toLowerCase()}.`],
+    ['Informações principais',`Liste de 2 a ${sh?3:5} pontos sobre ${t}, cada um com um exemplo no jogo.`],
+    ['Momentos importantes',`Marque no roteiro os trechos de maior atenção: ação, descoberta ou virada.`],
+    ['Encerramento',`Resuma o que foi mostrado e volte ao gancho.`],
+    ['Chamada para ação',`Convide para se inscrever ou comentar uma vez, de forma natural.`]
+  ];
+  const txt=secs.map((x,i)=>`${i+1}. ${x[0]}\n${x[1]}`).join('\n\n');
+  $('rout').innerHTML=`<div class="card"><p class="mute" style="margin:0">${ty} · ${du} · ${st}</p><div id="rtxt" class="out">${esc(txt)}</div><button data-a="copyid" data-id="rtxt">Copiar roteiro</button></div>`;
+}
+
+/* ---------- métricas ---------- */
+function renderM(){
+  const mx=Math.max(1,...S.m.map(x=>x.v||0));
+  $('mlist').innerHTML=S.m.map((x,i)=>`<div class="card"><div class="row between"><b>${esc(x.ti)}</b><span class="mute">${esc(x.dt)}</span></div><div class="bar"><i style="width:${(x.v||0)/mx*100}%"></i></div><p class="mute" style="margin:8px 0">${x.v} visualizações · ${x.l??'–'} curtidas · ${x.c??'–'} comentários · ${x.s??'–'} inscritos · ${x.d??'–'} s · retenção ${x.r??'–'}% · CTR ${x.k??'–'}%</p><button data-a="mdel" data-i="${i}">Excluir</button></div>`).join('')||'<p class="mute">Nenhum vídeo registrado.</p>';
+}
+
+/* ---------- dicas ---------- */
+function renderTips(){
+  const c=$('dcat').value||TIPS[0][0];
+  $('dlist').innerHTML=TIPS.filter(t=>t[0]===c).map(t=>`<div class="card"><b>${esc(t[1])}</b><p style="margin:6px 0 0">${esc(t[2])}</p></div>`).join('');
+}
+
+/* ---------- ações ---------- */
+const A={
+  go:b=>go(b.dataset.s),
+  gt:genT,
+  tcopy:b=>copy(TL[+b.dataset.i]),
+  tfav:b=>{const x=TL[+b.dataset.i];if(!S.ft.includes(x)){S.ft.push(x);save();renderT();msg('Salvo nos favoritos')}},
+  tdel:b=>{S.ft.splice(+b.dataset.i,1);save();renderT()},
+  gd:genD,
+  dsave:()=>{const t=$('dout').textContent;if(!t){msg('Gere a descrição primeiro.');return}S.d.unshift({t:$('dt').value.trim()||'Sem tema',txt:t});save();renderD();msg('Descrição salva')},
+  dcopy:b=>copy(S.d[+b.dataset.i].txt),
+  ddel:b=>{S.d.splice(+b.dataset.i,1);save();renderD()},
+  copyid:b=>{const el=$(b.dataset.id);copy('value' in el?el.value:el.textContent)},
+  gtags:genTags,
+  ghash:()=>{$('hout').textContent=HT[$('gcat').value].join(' ')},
+  isave:()=>{
+    const t=$('it').value.trim();
+    if(!t){msg('Digite a ideia.');return}
+    const o={t,c:$('ic').value,p:$('ip').value,n:$('in').value.trim()};
+    if(E>=0){S.i[E]={...S.i[E],...o};msg('Ideia atualizada')}else{S.i.unshift({...o,f:false,d:false});msg('Ideia salva')}
+    clearI();save();renderI();
+  },
+  icancel:()=>{clearI();msg('Edição cancelada')},
+  ifav:b=>{const x=S.i[+b.dataset.i];x.f=!x.f;save();renderI()},
+  idone:b=>{const x=S.i[+b.dataset.i];x.d=!x.d;save();renderI()},
+  iedit:b=>{const x=S.i[+b.dataset.i];$('it').value=x.t;$('ic').value=x.c;$('ip').value=x.p;$('in').value=x.n;E=+b.dataset.i;$('it').focus();msg('Editando. Salve para atualizar.')},
+  idel:b=>{S.i.splice(+b.dataset.i,1);if(E===+b.dataset.i)clearI();save();renderI()},
+  groteiro:genRoteiro,
+  madd:()=>{
+    const n=id=>$(id).value===''?null:Number($(id).value);
+    const o={dt:$('mdt').value||new Date().toISOString().slice(0,10),ti:$('mti').value.trim()||'Sem título',v:n('mv'),l:n('ml'),c:n('mc'),s:n('ms'),d:n('md'),r:n('mr'),k:n('mk')};
+    if(o.v===null){msg('Informe as visualizações.');return}
+    S.m.unshift(o);save();
+    ['mti','mv','ml','mc','ms','md','mr','mk'].forEach(id=>$(id).value='');
+    renderM();msg('Vídeo registrado');
+  },
+  mdel:b=>{S.m.splice(+b.dataset.i,1);save();renderM()}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(b&&A[b.dataset.a])A[b.dataset.a](b);
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.k){
+    const k=e.target.dataset.k;
+    S.l=e.target.checked?[...new Set([...S.l,k])]:S.l.filter(x=>x!==k);
+    save();
+  }
+  if(e.target.id==='dcat')renderTips();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='goal'){S.g=e.target.value;save()}
+  if(e.target.id==='tagout')tc();
+});
+$('th').onclick=()=>{S.th=S.th==='dark'?'light':'dark';document.documentElement.dataset.theme=S.th;save()};
+$('dcat').addEventListener('change',renderTips);
+
+/* ---------- Academia de Shorts ---------- */
+const GUIA=[['Gancho','Mostre o resultado ou faça uma pergunta logo no primeiro segundo, sem apresentação longa.'],['Atenção','Troque de plano a cada poucos segundos e use legendas grandes e legíveis no celular.'],['Estrutura','Organize em gancho, contexto curto, desenvolvimento, virada e encerramento.'],['Roteiro','Escreva primeiro o final e depois volte ao início para criar o gancho.'],['Edição no CapCut','Corte silêncios, use legendas automáticas e revise a ortografia antes de exportar.'],['Músicas e efeitos','Use apenas faixas com licença clara, como a biblioteca de áudio do YouTube Studio, e confira antes de publicar. É orientação geral, não aconselhamento jurídico.'],['Retenção','Assista ao próprio Short em tela cheia e marque o ponto em que sentiria vontade de sair.'],['Encerramento','Termine com uma pergunta simples ou um convite a comentar, sem pedir várias ações ao mesmo tempo.']];
+const SH=[['Curiosidade',30,45],['Tutorial rápido',40,55],['Passeio ou construção',45,60]];
+const CK=['Gancho nos primeiros 2 segundos','Um único assunto','Legenda legível no celular','Áudio conferido com fones','Músicas e efeitos com licença confirmada','Encerramento com pergunta ou convite','Duração dentro da faixa escolhida','Título e descrição revisados'];
+const GH=['O que acontece quando você faz {t}','O jeito certo de fazer {t} no Minecraft','Em 30 segundos você entende {t}','Pare de fazer {t} assim','O segredo de {t} que quase ninguém usa','Veja {t} antes de começar','Tudo sobre {t} em um minuto','Por que {t} é mais difícil do que parece'];
+$('shty').innerHTML=SH.map(x=>`<option>${esc(x[0])} (${x[1]} a ${x[2]} s)</option>`).join('');
+
+function renderShorts(){
+  $('shguia').innerHTML=GUIA.map(g=>`<p style="margin:0 0 10px"><b>${esc(g[0])}</b><br><span class="mute">${esc(g[1])}</span></p>`).join('');
+  renderSc();
+  $('shck').innerHTML=CK.map((x,i)=>`<label class="row" style="padding:4px 0"><input type="checkbox" data-ck="${i}" ${S.ck.includes(i)?'checked':''}> ${esc(x)}</label>`).join('');
+  const L=S.i.filter(x=>x.c==='Shorts');
+  $('shlib').innerHTML=L.map(x=>`<div class="card"><b>${x.f?'★ ':''}${esc(x.t)}</b> <span class="mute">· ${esc(x.p)}</span>${x.n?`<p class="mute" style="margin:6px 0 0">${esc(x.n)}</p>`:''}</div>`).join('')||'<p class="mute">Nenhuma ideia de Short ainda. Adicione na aba Ideias com a categoria Shorts.</p>';
+}
+function genGancho(){
+  const t=$('shtema').value.trim();
+  if(!t){msg('Digite o tema do Short.');return}
+  $('shg').innerHTML=GH.map(g=>`<div class="card">${esc(g.replace(/\{t\}/g,t))}</div>`).join('');
+}
+function genShRoteiro(){
+  const t=$('shtema').value.trim();
+  if(!t){msg('Digite o tema do Short.');return}
+  const [n,a,b]=SH[$('shty').selectedIndex];
+  const m=Math.round((a+b)/2);
+  const lines=[
+    `Gancho (0 a 2 s): mostre ${t} em ação ou faça uma pergunta.`,
+    `Contexto (2 a 8 s): diga em uma frase o que o público vai ver.`,
+    `Desenvolvimento (8 s a ${m-6} s): mostre ${t} em cortes rápidos, com legenda.`,
+    `Virada (${m-6} s a ${m-3} s): mostre o resultado ou a surpresa.`,
+    `Encerramento (${m-3} s a ${m} s): convide a comentar com uma pergunta simples.`,
+    `Duração sugerida para ${n}: ${a} a ${b} s. É sugestão de edição, não regra do YouTube.`
+  ];
+  $('shr').innerHTML=`<div id="shrt" class="out">${esc(lines.join('\n'))}</div><button data-a="copyid" data-id="shrt">Copiar roteiro</button>`;
+}
+function renderSc(){
+  const tot=S.sc.reduce((a,x)=>a+(x.s||0),0);
+  $('scl').innerHTML=S.sc.map((x,i)=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${i+1}. ${esc(x.t)} (${x.s} s)</span><button data-a="scdel" data-i="${i}">Excluir</button></div>`).join('')||'<p class="mute">Nenhuma cena ainda.</p>';
+  $('sctot').textContent=`Total: ${tot} s. Compare com a faixa sugerida do tipo de Short escolhido.`;
+}
+
+/* ---------- Minecraft SEO ---------- */
+function seoAnalyze(){
+  const t=$('sot').value.trim(),d=$('sod').value,tg=$('sotag').value.trim();
+  if(!t&&!d){msg('Digite o título ou a descrição.');return}
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const words=norm(t).split(/\W+/).filter(w=>w.length>3);
+  const first=norm(d.slice(0,150));
+  const overlap=words.filter(w=>first.includes(w)).length;
+  const caps=(t.match(/\b[A-ZÀ-Ú]{3,}\b/g)||[]).length;
+  const checks=[
+    ['Título com 40 a 70 caracteres',t.length>=40&&t.length<=70,15,`O título tem ${t.length} caracteres. Ajuste para ficar entre 40 e 70.`],
+    ['Título menciona Minecraft',/minecraft/i.test(t),10,'Inclua "Minecraft" no título.'],
+    ['Título indica versão ou modo',/bedrock|java|\d+\.\d+/i.test(t),10,'Inclua Bedrock, Java ou a versão do jogo.'],
+    ['Título sem excesso de maiúsculas ou pontuação',caps<=1&&!/[!?]{2,}/.test(t),10,'Use no máximo uma palavra em maiúsculas e evite sinais repetidos.'],
+    ['Tema repetido no início da descrição',overlap>=2,15,'Repita o tema do título nas primeiras 150 letras da descrição.'],
+    ['Descrição com pelo menos 200 caracteres',d.length>=200,15,`A descrição tem ${d.length} caracteres.`],
+    ['Descrição com seções de links e créditos',/link/i.test(d)&&/cr[ée]dito/i.test(d),10,'Inclua as seções "Links" e "Créditos".'],
+    ['Descrição com hashtags',/#\w+/.test(d),5,'Adicione de 3 a 5 hashtags relevantes.'],
+    ['Tags preenchidas (até 500 caracteres)',tg.length>0&&tg.length<=500,10,tg.length>500?'As tags passam de 500 caracteres. Encurte.':'Preencha as tags na aba Tags.']
+  ];
+  const score=checks.reduce((a,c)=>a+(c[1]?c[2]:0),0);
+  $('seoout').innerHTML=`<div class="card"><div class="row between"><b>Pontuação editorial</b><b style="font-size:1.6rem">${score}/100</b></div><div class="bar"><i style="width:${score}%"></i></div><p class="mute">Checagem feita com os critérios abaixo, cada um com seu peso. Não é o algoritmo do YouTube e não garante alcance nem posicionamento.</p></div>`+
+    checks.map(c=>`<div class="card"><div class="row between"><span>${c[1]?'✔':'✖'} ${esc(c[0])}</span><span class="mute">${c[1]?c[2]:0}/${c[2]}</span></div>${c[1]?'':`<p class="mute" style="margin:6px 0 0">${esc(c[3])}</p>`}</div>`).join('');
+}
+function seoKw(){
+  const txt=norm2($('sot').value+' '+$('sod').value);
+  const stop=new Set(['para','como','com','uma','que','dos','das','mais','isso','este','esta','seu','sua','sobre','muito','pode','nos','nas','por','nao','não','the','and','esse','essa','quando','voce','você']);
+  const cnt={};
+  txt.split(/\W+/).filter(w=>w.length>3&&!stop.has(w)).forEach(w=>cnt[w]=(cnt[w]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  if(!top.length){msg('Digite título ou descrição primeiro.');return}
+  $('seokw').innerHTML=`<p class="mute">Termos do seu texto: ${top.map(esc).join(', ')}</p><p class="mute">Combinações: ${top.slice(0,3).map(w=>esc('minecraft '+w)).join(', ')}</p>`;
+}
+function norm2(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+
+Object.assign(A,{
+  shgancho:genGancho,
+  shroteiro:genShRoteiro,
+  scadd:()=>{const t=$('sct').value.trim();if(!t){msg('Descreva a cena.');return}S.sc.push({t,s:+$('scs').value||0});$('sct').value='';$('scs').value='';save();renderSc();msg('Cena adicionada')},
+  scdel:b=>{S.sc.splice(+b.dataset.i,1);save();renderSc()},
+  seoanalise:seoAnalyze,
+  seokw:seoKw
+});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.ck;
+  if(k!==undefined){const i=+k;S.ck=e.target.checked?[...new Set([...S.ck,i])]:S.ck.filter(x=>x!==i);save()}
+});
+
+/* ---------- contas (Supabase) ---------- */
+const DEF=()=>({l:[],i:[],ft:[],d:[],m:[],g:'',u:[],th:'dark',sc:[],ck:[]});
+const redirect=()=>location.origin+location.pathname;
+function erro(e){
+  const m=(e&&e.message)||'';
+  if(/invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+  if(/email not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.';
+  if(/already (been )?registered/i.test(m))return 'Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.';
+  if(/password should be/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';
+  if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+  return 'Não foi possível concluir. Tente novamente.';
+}
+function aMsg(t,ok){const el=$('auth-msg');el.textContent=t;el.style.color=ok?'var(--grass2)':'#F87171'}
+function tab(t){
+  ['in','up','rec','new'].forEach(x=>$('f-'+x).hidden=x!==t);
+  $('tab-in').className=t==='in'?'p':'';
+  $('tab-up').className=t==='up'?'p':'';
+  aMsg('');
+}
+function showAuth(t){document.body.classList.add('lock');$('auth').hidden=false;tab(t||'in')}
+function hideAuth(){$('auth').hidden=true;document.body.classList.remove('lock')}
+
+function renderProfile(){
+  const av=P.avatar_url?`<img src="${esc(P.avatar_url)}" alt="Foto de perfil" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:'<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:var(--line)"></div>';
+  $('pcard').innerHTML=`<div class="row">${av}<div><b>@${esc(P.username||'')}</b><div class="mute">${esc(P.channel_name||'Nome do canal não informado')}</div></div></div><p class="mute">Nicho: ${esc(P.niche||'não informado')}<br>Link: ${esc(P.youtube_url||'não informado')}<br>Cadastro: ${P.created_at?new Date(P.created_at).toLocaleDateString('pt-BR'):'-'}</p>`;
+  $('cc').value=P.channel_name||'';$('cy').value=P.youtube_url||'';$('cn').value=P.niche||'';
+}
+
+async function enter(u){
+  user=u;
+  const {data:row,error}=await sb.from('user_data').select('data').eq('user_id',u.id).maybeSingle();
+  if(error){aMsg('Não foi possível carregar seus dados. Tente de novo.');user=null;return}
+  if(row&&row.data&&Object.keys(row.data).length){
+    S=Object.assign(DEF(),row.data);
+  }else{
+    let old=null;try{old=JSON.parse(localStorage.getItem('mca')||'null')}catch(e){}
+    S=Object.assign(DEF(),old||{});
+    if(await pushData())localStorage.removeItem('mca');
+  }
+  const {data:pr}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+  P=pr||{};
+  localStorage.setItem(ks(),JSON.stringify(S));
+  document.documentElement.dataset.theme=S.th;
+  hideAuth();renderProfile();
+  go((location.hash||'#home').slice(1));
+}
+const ks=()=>'mca:'+user.id;
+
+$('f-in').onsubmit=async e=>{
+  e.preventDefault();
+  const em=$('l-mail').value.trim(),p=$('l-pw').value;
+  if(!em||!p)return aMsg('Preencha e-mail e senha.');
+  aMsg('Entrando…',true);
+  const {data,error}=await sb.auth.signInWithPassword({email:em,password:p});
+  if(error)return aMsg(erro(error));
+  enter(data.user);
+};
+$('f-up').onsubmit=async e=>{
+  e.preventDefault();
+  const u=$('u-name').value.trim().toLowerCase(),em=$('u-mail').value.trim(),p=$('u-pw').value,p2=$('u-pw2').value;
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return aMsg('Nome de usuário: de 3 a 20 letras minúsculas, números ou _.');
+  if(!/^\S+@\S+\.\S+$/.test(em))return aMsg('Digite um e-mail válido.');
+  if(p.length<8)return aMsg('A senha precisa ter pelo menos 8 caracteres.');
+  if(p!==p2)return aMsg('As senhas não coincidem.');
+  if(!$('u-terms').checked)return aMsg('Aceite os termos de uso e a política de privacidade.');
+  const {data:livre,error:e1}=await sb.rpc('username_available',{name:u});
+  if(e1)return aMsg(erro(e1));
+  if(!livre)return aMsg('Este nome de usuário já está em uso.');
+  aMsg('Criando conta…',true);
+  const {data,error}=await sb.auth.signUp({email:em,password:p,options:{data:{username:u},emailRedirectTo:redirect()}});
+  if(error)return aMsg(erro(error));
+  if(data.user&&data.user.identities&&data.user.identities.length===0)return aMsg(erro({message:'already registered'}));
+  $('f-up').reset();
+  aMsg('Enviamos um e-mail de confirmação. Confirme e depois entre na sua conta.',true);
+  tab('in');
+};
+$('f-rec').onsubmit=async e=>{
+  e.preventDefault();
+  const em=$('r-mail').value.trim();
+  if(!em)return aMsg('Digite seu e-mail.');
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:redirect()});
+  if(error)return aMsg(erro(error));
+  aMsg('Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.',true);
+};
+$('f-new').onsubmit=async e=>{
+  e.preventDefault();
+  const p=$('n-pw').value,p2=$('n-pw2').value;
+  if(p.length<8)return aMsg('A senha precisa ter pelo menos 8 caracteres.');
+  if(p!==p2)return aMsg('As senhas não coincidem.');
+  const {error}=await sb.auth.updateUser({password:p});
+  if(error)return aMsg(erro(error));
+  history.replaceState(null,'',location.pathname);
+  const {data}=await sb.auth.getUser();
+  enter(data.user);
+};
+$('logout').onclick=async()=>{
+  await pushData();
+  if(user)localStorage.removeItem(ks());
+  await sb.auth.signOut();
+  location.reload();
+};
+
+Object.assign(A,{
+  theme:()=>$('th').click(),
+  pSave:async()=>{
+    const cc=$('cc').value.trim(),cy=$('cy').value.trim(),cn=$('cn').value.trim();
+    if(cy&&!/^https:\/\/(www\.)?youtube\.com\/.+/.test(cy))return msg('Use um link que comece com https://youtube.com/');
+    const {error}=await sb.from('profiles').update({channel_name:cc||null,youtube_url:cy||null,niche:cn||null}).eq('id',user.id);
+    if(error)return msg('Não foi possível salvar o perfil.');
+    P={...P,channel_name:cc,youtube_url:cy,niche:cn};
+    renderProfile();msg('Perfil salvo');
+  },
+  pFoto:async()=>{
+    const f=$('cfoto').files[0];
+    if(!f)return msg('Escolha uma imagem.');
+    if(!/^image\//.test(f.type)||f.size>2*1024*1024)return msg('Envie uma imagem de até 2 MB.');
+    const path=user.id+'/avatar';
+    const {error:e1}=await sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type});
+    if(e1)return msg('Não foi possível enviar a foto.');
+    const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+    const {error:e2}=await sb.from('profiles').update({avatar_url:url}).eq('id',user.id);
+    if(e2)return msg('Não foi possível salvar a foto.');
+    P.avatar_url=url;renderProfile();msg('Foto atualizada');
+  },
+  pPw:async()=>{
+    const p=$('cpw').value;
+    if(p.length<8)return msg('A senha precisa ter pelo menos 8 caracteres.');
+    const {error}=await sb.auth.updateUser({password:p});
+    if(error)return msg(erro(error));
+    $('cpw').value='';msg('Senha alterada');
+  },
+  pDel:async()=>{
+    if(!confirm('Excluir sua conta e todos os seus dados? Isso não pode ser desfeito.'))return;
+    const {error}=await sb.rpc('delete_my_account');
+    if(error)return msg('Não foi possível excluir a conta.');
+    localStorage.removeItem(ks());
+    await sb.auth.signOut();
+    location.reload();
+  }
+});
+
+document.addEventListener('click',e=>{
+  const pw=e.target.dataset&&e.target.dataset.pw;
+  if(pw){const i=$(pw),show=i.type==='password';i.type=show?'text':'password';e.target.textContent=show?'Ocultar':'Mostrar';return}
+  const t=e.target.dataset&&e.target.dataset.tab;
+  if(t)tab(t);
+});
+
+async function initAuth(){
+  if(!window.supabase||SUPABASE_URL.startsWith('COLE_')){
+    showAuth('in');
+    aMsg('Configuração pendente: cole a URL e a chave pública do Supabase no topo do arquivo.');
+    return;
+  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  if(/type=recovery/.test(location.hash)){showAuth('new');return}
+  const {data}=await sb.auth.getSession();
+  if(data.session)enter(data.session.user);else showAuth('in');
+}
+initAuth();
+</script>
+</body>
+</html>
